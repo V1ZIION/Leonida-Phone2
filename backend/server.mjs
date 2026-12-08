@@ -5,11 +5,11 @@ import OpenAI from "openai";
 const app = express();
 app.set('trust proxy', 1);
 app.use(cors({ origin: true }));
-app.use(express.json({ limit: "24kb" }));
+app.use(express.json({ limit: "6mb" }));
 
 const apiKey = process.env.OPENAI_API_KEY;
 const accessCode = process.env.APP_ACCESS_CODE;
-const model = process.env.OPENAI_MODEL || "gpt-6-luna";
+const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
 const client = apiKey ? new OpenAI({ apiKey }) : null;
 
 const characters = {
@@ -111,6 +111,26 @@ app.get("/health/auth", rateLimit, authorize, (req, res) => {
 
 app.post("/api/chat", rateLimit, authorize, (req, res) => handleCharacterRequest(req, res, "chat"));
 app.post("/api/call", rateLimit, authorize, (req, res) => handleCharacterRequest(req, res, "call"));
+
+app.post("/api/vehicle-identify", rateLimit, authorize, async (req, res) => {
+  if (!client) return res.status(503).json({ error: "Vehicle recognition is not configured on the server." });
+  const image = req.body?.image;
+  if (typeof image !== "string" || image.length < 1000 || image.length > 5_500_000) return res.status(400).json({ error: "A valid camera image is required." });
+  try {
+    const response = await client.responses.create({
+      model: "gpt-4.1-mini",
+      instructions: "Identify the real-world vehicle in the supplied photograph. Return only JSON with keys make, model, year, body_style, confidence, notes. Be conservative: if exact model is unclear, identify only the make or broad family and explain uncertainty. Never invent a precise model. If no car is visible, use make Unknown, model Not identified, confidence 0. confidence must be 0 to 1. Do not provide security-system details.",
+      input: [{ role: "user", content: [{ type: "input_text", text: "Identify the most prominent real car in this image." }, { type: "input_image", image_url: "data:image/jpeg;base64," + image, detail: "high" }] }],
+      text: { format: { type: "json_object" } }
+    });
+    const result = JSON.parse(response.output_text || "{}");
+    const make = String(result.make || "Unknown").slice(0, 60);
+    const modelName = String(result.model || "Not identified").slice(0, 80);
+    const confidence = Math.max(0, Math.min(1, Number(result.confidence) || 0));
+    if (confidence < 0.45 || make === "Unknown") return res.json({ identified: false, make: "Unknown", model: "Could not identify confidently", confidence, notes: String(result.notes || "Try a clearer photo showing the front, side, or rear.") });
+    res.json({ identified: true, make, model: modelName, year: String(result.year || "").slice(0, 12), bodyStyle: String(result.body_style || "").slice(0, 40), confidence, notes: String(result.notes || "").slice(0, 240) });
+  } catch (error) { console.error("Vehicle identification failed:", error?.message || error); res.status(502).json({ error: "Vehicle recognition is temporarily unavailable." }); }
+});
 
 const port = Number(process.env.PORT || 10000);
 app.listen(port, "0.0.0.0", () => {

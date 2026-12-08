@@ -88,6 +88,21 @@ function scheduleIncomingCall(){setTimeout(()=>{if(page!=='chat'&&page!=='WhatUp
 scheduleCharacterActivity();scheduleSnapmaticPost();scheduleIncomingCall();
 
 /* GTA VI character portraits and richer in-phone app interactions */
+const leonidaNpcContactsV2=[
+{name:'DWNPLY',tag:'DW',role:'Local personality',number:'(305) 555-0201',status:'Around town',color:'#527d78',about:'A familiar face around Leonida.'},
+{name:'Lori',tag:'LO',role:'Local contact',number:'(305) 555-0202',status:'Available',color:'#a16d8d',about:'A local contact in Leonida.'},
+{name:'Cesar Navarro',tag:'CN',role:'Local contact',number:'(305) 555-0203',status:'Available',color:'#6c8b9e',about:'A member of the Navarro family.'},
+{name:'Danny',tag:'DA',role:'Local contact',number:'(305) 555-0204',status:'Away',color:'#92745c',about:'A local contact.'},
+{name:'DJ Tipdollaz',tag:'DJ',role:'Music',number:'(305) 555-0205',status:'In the mix',color:'#8064a8',about:'A familiar name in the music scene.'},
+{name:'Evelyn',tag:'EV',role:'Local contact',number:'(305) 555-0206',status:'Available',color:'#a96c7d',about:'A local contact in Leonida.'},
+{name:'Ghost',tag:'GH',role:'Local contact',number:'(305) 555-0207',status:'Unavailable',color:'#697b91',about:'A mysterious contact.'},
+{name:'Iris',tag:'IR',role:'Local contact',number:'(305) 555-0208',status:'Available',color:'#b47a58',about:'A local contact in Leonida.'},
+{name:'Kent Paul',tag:'KP',role:'Entertainment',number:'(305) 555-0209',status:'Busy',color:'#7c7b62',about:'A familiar name around Vice City.'},
+{name:'Petra Navarro',tag:'PN',role:'Local contact',number:'(305) 555-0210',status:'Available',color:'#9a6685',about:'Part of the Navarro family.'},
+{name:'Ricky Diaz',tag:'RD',role:'Local contact',number:'(305) 555-0211',status:'Around town',color:'#5f8c91',about:'A local contact in Leonida.'},
+{name:'Shanese',tag:'SH',role:'Local contact',number:'(305) 555-0212',status:'Available',color:'#ab765a',about:'A local contact in Leonida.'}
+];
+leonidaNpcContactsV2.forEach(p=>{if(!people.some(x=>x.name===p.name))people.push(p)});
 const portraitV2={
 'Jason Duval':'https://six.mics.dev/explorer/assets/ui_art/hud/switch_jason.webp',
 'Lucia Caminos':'https://six.mics.dev/explorer/assets/ui_art/hud/switch_lucia.webp',

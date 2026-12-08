@@ -67,8 +67,7 @@ public class CharacterMessageWorker extends Worker {
             prefs.edit().putString("pending_messages", pending.toString()).apply();
         } catch (JSONException ignored) { }
 
-        long lastActive = prefs.getLong("last_active_ms", 0L);
-        if (now - lastActive < 120000L) return Result.success();
+        if (prefs.getBoolean("app_in_foreground", false)) return Result.success();
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return Result.success();

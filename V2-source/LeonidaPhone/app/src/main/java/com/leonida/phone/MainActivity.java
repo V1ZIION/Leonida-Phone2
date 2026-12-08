@@ -18,6 +18,8 @@ import android.webkit.WebViewClient;
 import android.graphics.Color;
 
 import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.ExistingWorkPolicy;
+import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
@@ -85,6 +87,12 @@ public class MainActivity extends Activity {
     }
 
     private void scheduleBackgroundMessages() {
+        OneTimeWorkRequest firstMessage = new OneTimeWorkRequest.Builder(CharacterMessageWorker.class)
+            .setInitialDelay(4, TimeUnit.MINUTES)
+            .build();
+        WorkManager.getInstance(this).enqueueUniqueWork(
+            "leonida-first-character-message", ExistingWorkPolicy.KEEP, firstMessage
+        );
         PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
             CharacterMessageWorker.class, 30, TimeUnit.MINUTES
         ).build();

@@ -3,12 +3,26 @@ const style=document.createElement('style');
 style.textContent='.plugin-tile{display:flex;align-items:center;gap:12px;padding:13px;background:#ffffff0b;border:1px solid #ffffff18;border-radius:15px;margin:9px 0}.plugin-symbol{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#d35b9b,#574b8c)}.plugin-tile strong{font-size:12px}.plugin-tile small{display:block;color:#aeb4c6;font-size:10px;margin-top:4px}.radio-log{height:245px;overflow:auto;background:#080d12;border:1px solid #34424b;border-radius:13px;padding:12px;font:11px/1.6 ui-monospace,monospace;color:#a9e5c5}.radio-line{padding:4px 0;border-bottom:1px solid #ffffff0d}.radio-line.dispatch{color:#82d5ff}.radio-line.unit{color:#f4d58a}.radio-line.system{color:#a9e5c5}.scanbar{height:7px;background:#303547;border-radius:9px;overflow:hidden;margin:12px 0}.scanbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4dd9c4,#ff5c9c);transition:width .2s}.vehicle-stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff12;font-size:11px}';
 document.head.appendChild(style);
 const vehicles=[
-['Bravado Buffalo STX','Muscle','Unlocked','Alarmed','Advanced',48000,850,4,'Medium','Good'],
-['Pegassi Torero XO','Super','Locked','Alarmed','Standard',185000,2400,2,'Small','Excellent'],
-['Karin Asterope','Sedan','Unlocked','None','None',12500,250,4,'Medium','Fair'],
-['Canis Seminole','SUV','Key Cloner','Alarmed','Standard',26500,430,5,'Large','Good'],
-['Dinka Blista','Compact','Locked','None','None',8200,180,2,'Small','Poor'],
-['Vapid Dominator','Muscle','Unlocked','Alarmed','Advanced',39000,690,2,'Small','Good']
+['’97 Penumbra FF','Sports coupe','Unlocked','Alarmed','Standard',38500,620,2,'Small','Good'],
+['8F Drafter','Sports coupe','Unlocked','Alarmed','Advanced',72000,1150,2,'Small','Excellent'],
+['Aleutian','Luxury SUV','Unlocked','Alarmed','Advanced',94000,1450,5,'Large','Excellent'],
+['Asterope GZ','Sedan','Unlocked','Basic alarm','Standard',18500,320,4,'Medium','Good'],
+['Banshee','Sports','Unlocked','Alarmed','Standard',68000,980,2,'Small','Good'],
+['Blista','Compact','Unlocked','None','None',9500,180,2,'Small','Fair'],
+['Cavalcade XL','SUV','Unlocked','Alarmed','Advanced',58500,920,5,'Large','Good'],
+['Chavos XS','Sports sedan','Unlocked','Alarmed','Standard',42000,710,4,'Medium','Excellent'],
+['Comet S2','Sports','Key Cloner','Alarmed','Advanced',126000,1850,2,'Small','Excellent'],
+['Coquette','Sports classic','Unlocked','Basic alarm','Standard',75500,1100,2,'Small','Good'],
+['Dorado','SUV','Unlocked','Alarmed','Standard',34500,560,5,'Large','Good'],
+['Emerus','Super','Key Cloner','Advanced alarm','Advanced',220000,3200,2,'Small','Excellent'],
+['Furia','Super','Key Cloner','Advanced alarm','Advanced',245000,3600,2,'Small','Excellent'],
+['Itali RSX','Super','Key Cloner','Advanced alarm','Advanced',198000,2900,2,'Small','Excellent'],
+['Tempesta','Super','Key Cloner','Advanced alarm','Advanced',175000,2550,2,'Small','Excellent'],
+['Thrax','Super','Key Cloner','Advanced alarm','Advanced',205000,3050,2,'Small','Excellent'],
+['Carbon RS','Motorcycle','Unlocked','Basic alarm','Standard',18500,280,2,'None','Good'],
+['Duster','Aircraft','Hangar access','None','None',165000,2400,2,'Cargo','Good'],
+['Dodo','Aircraft','Hangar access','None','None',210000,3100,2,'Cargo','Good'],
+['Airboat 09','Airboat','Unlocked','None','None',32000,480,2,'Open deck','Fair']
 ];
 const incidents=[
 ['10-31 Armed robbery','A reported robbery at a convenience store near Little Havana. Units in the area respond when available.'],

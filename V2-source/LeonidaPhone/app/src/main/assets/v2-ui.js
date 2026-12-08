@@ -62,8 +62,26 @@ const characterTexts={
 };
 function randomItem(a){return a[Math.floor(Math.random()*a.length)]}
 function addIncomingText(name,text){(chats[name]||(chats[name]=[])).push({from:'them',text,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});save();if(page==='chat'&&activeChat===name)openChat(name);toast(name+' sent you a message')}
+function generateReplyV2(name,userText){const t=(userText||'').toLowerCase(),history=chats[name]||[],count=history.filter(m=>m.from==='me').length;
+const generic={
+'Jason Duval':['Yeah, I hear you. We can figure something out.','Alright. Let me know when you are nearby.','I will keep that in mind.'],
+'Lucia Caminos':['Okay. Keep me posted, I want to know how this goes.','That works. Just make sure we have a plan.','I got you. Talk soon.'],
+'Cal Hampton':['Maybe. I am going to check a few things first.','Something about that does not sit right with me.','I will keep an ear out.'],
+'Brian Heder':['Could be worth looking into. I will get back to you.','Alright, we can talk details later.','Keep it quiet for now.'],
+'Boobie Ike':['Now that sounds like an opportunity. Let us talk numbers.','I like the way you are thinking. Stay in touch.','We can make something happen.'],
+'Dre’Quan Priest':['That could work. I am in the studio later.','Let me get back to you after this session.','We are building something big.'],
+'Real Dimez':['Period! We will keep you in the loop. 💎','Girl, you already know. Stay tuned!','We got you. More soon!'],
+'Raul Bautista':['Understood. I will make a few calls.','Keep your head clear and your options open.','We will speak when the time is right.']
+};
+if(/hello|hey|hi\b/.test(t))return name==='Real Dimez'?'Heyyy! What is good? 💕':name==='Lucia Caminos'?'Hey. I was just thinking about you.':'Hey. What is up?';
+if(/where|location|meet|come over|address/.test(t))return name==='Cal Hampton'?'Send me the location first. I want to check the area.':name==='Lucia Caminos'?'I can meet you. Send me the address and a time.':'Tell me where you are and I will see what I can do.';
+if(/money|cash|pay|transfer|job|work/.test(t))return name==='Boobie Ike'?'Now we are talking. There is always a way to make money in this city.':name==='Brian Heder'?'Keep the numbers straight and do not promise more than you can deliver.':'Let us talk through the details before making a move.';
+if(/police|cop|sirens|scanner/.test(t))return name==='Cal Hampton'?'I have been hearing traffic on the radio too. Something is going on.':'Keep your distance and do not get involved unless you have to.';
+if(/car|vehicle|ride|drive/.test(t))return name==='Jason Duval'?'I know a couple of good rides. What are you looking for?':'There are plenty of ways to get around Leonida. What is the plan?';
+if(count>5&&history.length>12)return name==='Lucia Caminos'?'We have been talking about this for a while. Let us actually make it happen.':'You keep coming back to this. I am listening — what is the next move?';
+return randomItem(generic[name]||['Got you. Talk soon.','I will think about it.','Let me know what happens.'])}
 const baseSendMessage=window.sendMessage;
-window.sendMessage=function(){const name=activeChat;if(!name)return;baseSendMessage();setTimeout(()=>{if(!chats[name])return;addIncomingText(name,randomItem(characterTexts[name]||['Hey, you free?','Talk soon.']))},5000+Math.random()*7000)};
+window.sendMessage=function(){const name=activeChat;if(!name)return;baseSendMessage();const last=(chats[name]||[]).slice(-1)[0]?.text||'';setTimeout(()=>{if(!chats[name])return;addIncomingText(name,generateReplyV2(name,last))},5000+Math.random()*7000)};
 function scheduleCharacterActivity(){setTimeout(()=>{const name=randomItem(Object.keys(characterTexts));addIncomingText(name,randomItem(characterTexts[name]));scheduleCharacterActivity()},180000+Math.random()*240000)}
 function scheduleSnapmaticPost(){setTimeout(()=>{const samples=[['Lucia Caminos','@lucia.c','Sun going down over the city. 🌅','🌅'],['Jason Duval','@jduval','Taking the long way home tonight.','🌴'],['Real Dimez','@realdimez','New sounds coming soon. 💎','💎'],['Cal Hampton','@calhampton','Quiet corner of Leonida.','🌊'],['Dre’Quan Priest','@drequan','Late night studio hours. 🎧','🎧']];const p=randomItem(samples);posts.unshift({who:p[0],tag:p[1],text:p[2],likes:Math.floor(Math.random()*500)+20,art:p[3]});posts=posts.slice(0,40);save();if(page==='Snapmatic')snap();scheduleSnapmaticPost()},300000+Math.random()*300000)}
 const callCss=document.createElement('style');callCss.textContent='.incoming-call{position:fixed;z-index:50;inset:0;background:#080b12f2;display:flex;align-items:center;justify-content:center;padding:25px}.incoming-call .callbox{width:100%;max-width:360px;text-align:center;background:#1b2030;border:1px solid #ffffff24;border-radius:24px;padding:26px}.incoming-call .callavatar{width:86px;height:86px;border-radius:50%;margin:8px auto 16px;display:grid;place-items:center;font-size:25px;background:linear-gradient(140deg,#d65d9b,#5667a8)}';

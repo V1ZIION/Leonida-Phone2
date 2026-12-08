@@ -133,6 +133,12 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        getSharedPreferences(CharacterMessageWorker.PREFS, MODE_PRIVATE)
+            .edit().putLong("last_active_ms", System.currentTimeMillis()).apply();
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_CHOOSER_REQUEST && fileCallback != null) {

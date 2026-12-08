@@ -3,6 +3,7 @@ import cors from "cors";
 import OpenAI from "openai";
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(cors({ origin: true }));
 app.use(express.json({ limit: "24kb" }));
 

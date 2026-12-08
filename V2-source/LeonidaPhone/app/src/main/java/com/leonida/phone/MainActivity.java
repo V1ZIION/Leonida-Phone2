@@ -29,6 +29,7 @@ import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 41;
+    private static final int VEHICLE_SCANNER_REQUEST = 73;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 62;
     private static final String BACKGROUND_WORK_NAME = "leonida-character-messages";
     private WebView webView;
@@ -121,6 +122,11 @@ public class MainActivity extends Activity {
 
     public class PhoneBridge {
         @JavascriptInterface
+        public void openVehicleScanner() {
+            runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, VehicleScannerActivity.class), VEHICLE_SCANNER_REQUEST));
+        }
+
+        @JavascriptInterface
         public String takePendingMessages() {
             SharedPreferences prefs = getSharedPreferences(CharacterMessageWorker.PREFS, MODE_PRIVATE);
             String pending = prefs.getString("pending_messages", "[]");
@@ -159,6 +165,12 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VEHICLE_SCANNER_REQUEST) {
+            if (resultCode == RESULT_OK && data != null) {
+                String result = data.getStringExtra("vehicle_scan_result");
+                if (result != null) webView.evaluateJavascript("window.onWainkVehicleScanResult && window.onWainkVehicleScanResult(" + org.json.JSONObject.quote(result) + ")", null);
+            }
+        }
         if (requestCode == FILE_CHOOSER_REQUEST && fileCallback != null) {
             Uri[] results = (resultCode == RESULT_OK && data != null && data.getData() != null)
                     ? new Uri[]{data.getData()} : null;

@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private class PhoneBridge {
+    public class PhoneBridge {
         @JavascriptInterface
         public String takePendingMessages() {
             SharedPreferences prefs = getSharedPreferences(CharacterMessageWorker.PREFS, MODE_PRIVATE);

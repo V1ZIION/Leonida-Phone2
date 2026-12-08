@@ -93,6 +93,10 @@ async function handleCharacterRequest(req, res, mode) {
   }
 }
 
+app.get("/health/auth", authorize, (req, res) => {
+  res.json({ ok: true, aiConfigured: Boolean(client), model });
+});
+
 app.post("/api/chat", rateLimit, authorize, (req, res) => handleCharacterRequest(req, res, "chat"));
 app.post("/api/call", rateLimit, authorize, (req, res) => handleCharacterRequest(req, res, "call"));
 

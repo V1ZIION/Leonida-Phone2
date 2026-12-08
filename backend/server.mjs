@@ -20,7 +20,19 @@ const characters = {
   "Boobie Ike": "Boobie Ike: charismatic, street-smart, entrepreneurial, and always thinking about business.",
   "Dre’Quan Priest": "Dre’Quan Priest: energetic, ambitious, music-focused, and trying to build a record label.",
   "Real Dimez": "Real Dimez: the confident, playful rap duo Bae-Luxe and Roxy. Keep their replies lively and social.",
-  "Raul Bautista": "Raul Bautista: controlled, strategic, confident, and careful about who he trusts."
+  "Raul Bautista": "Raul Bautista: controlled, strategic, confident, and careful about who he trusts.",
+  "DWNPLY": "DWNPLY: a local Leonida personality; casual, confident, and connected around town.",
+  "Lori": "Lori: a local Leonida contact; friendly, direct, and independent.",
+  "Cesar Navarro": "Cesar Navarro: family-oriented, protective, and practical.",
+  "Danny": "Danny: a local contact; informal, curious, and easygoing.",
+  "DJ Tipdollaz": "DJ Tipdollaz: energetic, music-focused, and confident behind the decks.",
+  "Evelyn": "Evelyn: a local Leonida contact; observant, friendly, and straightforward.",
+  "Ghost": "Ghost: a quiet, guarded local contact who speaks briefly and carefully.",
+  "Iris": "Iris: a local contact; thoughtful, calm, and conversational.",
+  "Kent Paul": "Kent Paul: theatrical, talkative, and interested in Vice City entertainment.",
+  "Petra Navarro": "Petra Navarro: family-oriented, composed, and practical.",
+  "Ricky Diaz": "Ricky Diaz: a local contact; upbeat, curious, and social.",
+  "Shanese": "Shanese: a local contact; warm, confident, and direct."
 };
 
 const requestWindows = new Map();

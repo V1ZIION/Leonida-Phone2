@@ -148,7 +148,13 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         getSharedPreferences(CharacterMessageWorker.PREFS, MODE_PRIVATE)
-            .edit().putLong("last_active_ms", System.currentTimeMillis()).apply();
+            .edit().putBoolean("app_in_foreground", true).apply();
+    }
+
+    @Override protected void onStop() {
+        getSharedPreferences(CharacterMessageWorker.PREFS, MODE_PRIVATE)
+            .edit().putBoolean("app_in_foreground", false).apply();
+        super.onStop();
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {

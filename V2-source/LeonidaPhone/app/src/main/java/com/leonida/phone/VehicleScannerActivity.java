@@ -40,7 +40,7 @@ import java.io.InputStream;
 import java.io.File;
 import java.io.ByteArrayOutputStream;
 import java.net.HttpURLConnection;
-import java.util.Base64;
+import android.util.Base64;
 import java.net.URL;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -229,7 +229,7 @@ public class VehicleScannerActivity extends ComponentActivity {
                     Bitmap resized = Bitmap.createScaledBitmap(source, Math.round(w * scale), Math.round(h * scale), true);
                     ByteArrayOutputStream bytes = new ByteArrayOutputStream(); resized.compress(Bitmap.CompressFormat.JPEG, 78, bytes);
                     if (resized != source) resized.recycle(); source.recycle();
-                    JSONObject body = new JSONObject(); body.put("image", Base64.getEncoder().encodeToString(bytes.toByteArray()));
+                    JSONObject body = new JSONObject(); body.put("image", Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP));
                     runOnUiThread(() -> status.setText("Identifying make and model…"));
                     HttpURLConnection conn = (HttpURLConnection) new URL(serverUrl + "/api/vehicle-identify").openConnection();
                     conn.setRequestMethod("POST"); conn.setConnectTimeout(15000); conn.setReadTimeout(45000); conn.setDoOutput(true);

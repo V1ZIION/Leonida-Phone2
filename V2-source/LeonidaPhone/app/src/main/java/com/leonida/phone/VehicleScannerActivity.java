@@ -21,6 +21,8 @@ import android.widget.TextView;
 import androidx.activity.ComponentActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
+import androidx.camera.core.ImageCapture;
+import androidx.camera.core.ImageCaptureException;
 import androidx.camera.core.Preview;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
@@ -35,6 +37,10 @@ import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.io.File;
+import java.io.ByteArrayOutputStream;
+import java.net.HttpURLConnection;
+import java.util.Base64;
 import java.net.URL;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -47,6 +53,9 @@ public class VehicleScannerActivity extends ComponentActivity {
     private ImageView logo;
     private Button scanButton;
     private ImageLabeler labeler;
+    private ImageCapture imageCapture;
+    private String serverUrl = "";
+    private String accessCode = "";
     private ExecutorService cameraExecutor;
     private final AtomicBoolean processing = new AtomicBoolean(false);
     private volatile boolean carReady = false;
@@ -57,6 +66,8 @@ public class VehicleScannerActivity extends ComponentActivity {
         getWindow().setStatusBarColor(Color.BLACK);
         getWindow().setNavigationBarColor(Color.BLACK);
         cameraExecutor = Executors.newSingleThreadExecutor();
+        serverUrl = getIntent().getStringExtra("vehicle_server_url");
+        accessCode = getIntent().getStringExtra("vehicle_access_code");
         labeler = ImageLabeling.getClient(new ImageLabelerOptions.Builder().setConfidenceThreshold(0.65f).build());
         buildUi();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
@@ -144,6 +155,7 @@ public class VehicleScannerActivity extends ComponentActivity {
             try {
                 ProcessCameraProvider provider = future.get();
                 Preview preview = new Preview.Builder().build();
+                imageCapture = new ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build();
                 preview.setSurfaceProvider(previewView.getSurfaceProvider());
                 ImageAnalysis analysis = new ImageAnalysis.Builder()
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
@@ -166,7 +178,7 @@ public class VehicleScannerActivity extends ComponentActivity {
                         });
                 });
                 provider.unbindAll();
-                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis);
+                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis, imageCapture);
             } catch (Exception error) {
                 status.setText("Camera could not start. Check camera permission.");
             }
@@ -200,20 +212,43 @@ public class VehicleScannerActivity extends ComponentActivity {
     }
 
     private void finishScan() {
-        if (!carReady) return;
-        try {
-            JSONObject result = new JSONObject();
-            result.put("detected", true);
-            result.put("source", "live_camera");
-            Intent data = new Intent();
-            data.putExtra("vehicle_scan_result", result.toString());
-            setResult(RESULT_OK, data);
-        } catch (Exception error) {
-            setResult(RESULT_CANCELED);
+        if (!carReady || imageCapture == null) return;
+        if (serverUrl == null || !serverUrl.startsWith("https://") || accessCode == null || accessCode.trim().isEmpty()) {
+            status.setText("Add your AI server URL and access code in Settings first."); return;
         }
-        finish();
+        scanButton.setEnabled(false); status.setText("Capturing vehicle…");
+        File photo = new File(getCacheDir(), "waink_scan.jpg");
+        ImageCapture.OutputFileOptions options = new ImageCapture.OutputFileOptions.Builder(photo).build();
+        imageCapture.takePicture(options, cameraExecutor, new ImageCapture.OnImageSavedCallback() {
+            @Override public void onImageSaved(ImageCapture.OutputFileResults output) {
+                try {
+                    Bitmap source = BitmapFactory.decodeFile(photo.getAbsolutePath());
+                    if (source == null) throw new Exception("Image read failed");
+                    int w = source.getWidth(), h = source.getHeight();
+                    float scale = Math.min(1f, 1280f / Math.max(w, h));
+                    Bitmap resized = Bitmap.createScaledBitmap(source, Math.round(w * scale), Math.round(h * scale), true);
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream(); resized.compress(Bitmap.CompressFormat.JPEG, 78, bytes);
+                    if (resized != source) resized.recycle(); source.recycle();
+                    JSONObject body = new JSONObject(); body.put("image", Base64.getEncoder().encodeToString(bytes.toByteArray()));
+                    runOnUiThread(() -> status.setText("Identifying make and model…"));
+                    HttpURLConnection conn = (HttpURLConnection) new URL(serverUrl + "/api/vehicle-identify").openConnection();
+                    conn.setRequestMethod("POST"); conn.setConnectTimeout(15000); conn.setReadTimeout(45000); conn.setDoOutput(true);
+                    conn.setRequestProperty("Content-Type", "application/json"); conn.setRequestProperty("x-leonida-access-code", accessCode);
+                    conn.getOutputStream().write(body.toString().getBytes("UTF-8"));
+                    int code = conn.getResponseCode(); InputStream in = code >= 200 && code < 300 ? conn.getInputStream() : conn.getErrorStream();
+                    ByteArrayOutputStream response = new ByteArrayOutputStream(); byte[] buffer = new byte[4096]; int n;
+                    while ((n = in.read(buffer)) != -1) response.write(buffer, 0, n); in.close();
+                    JSONObject result = new JSONObject(response.toString("UTF-8"));
+                    if (code < 200 || code >= 300) throw new Exception(result.optString("error", "Recognition failed"));
+                    result.put("detected", true); result.put("source", "online_vehicle_recognition");
+                    Intent data = new Intent(); data.putExtra("vehicle_scan_result", result.toString()); setResult(RESULT_OK, data); conn.disconnect();
+                    runOnUiThread(() -> finish());
+                } catch (Exception error) { runOnUiThread(() -> { status.setText("Could not identify the car. Check your connection and try again."); scanButton.setEnabled(true); scanButton.setAlpha(1f); }); }
+                finally { photo.delete(); }
+            }
+            @Override public void onError(ImageCaptureException error) { runOnUiThread(() -> { status.setText("Camera capture failed. Try again."); scanButton.setEnabled(true); scanButton.setAlpha(1f); }); }
+        });
     }
-
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
         if (requestCode == 74 && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startCamera();

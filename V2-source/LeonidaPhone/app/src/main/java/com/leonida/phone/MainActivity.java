@@ -122,8 +122,8 @@ public class MainActivity extends Activity {
 
     public class PhoneBridge {
         @JavascriptInterface
-        public void openVehicleScanner() {
-            runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, VehicleScannerActivity.class), VEHICLE_SCANNER_REQUEST));
+        public void openVehicleScanner(String serverUrl, String accessCode) {
+            runOnUiThread(() -> { Intent intent = new Intent(MainActivity.this, VehicleScannerActivity.class); intent.putExtra("vehicle_server_url", serverUrl); intent.putExtra("vehicle_access_code", accessCode); startActivityForResult(intent, VEHICLE_SCANNER_REQUEST); });
         }
 
         @JavascriptInterface

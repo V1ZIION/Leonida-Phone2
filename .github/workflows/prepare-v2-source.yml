@@ -1,0 +1,37 @@
+name: Prepare V2 source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out V2 development branch
+        uses: actions/checkout@v4
+        with:
+          ref: v2-development
+          fetch-depth: 0
+
+      - name: Extract Android project archive
+        run: |
+          mkdir -p extracted
+          unzip -q LeonidaPhone-Android-Project.zip -d extracted
+          test -d extracted/LeonidaPhone
+          mkdir -p V2-source
+          cp -R extracted/LeonidaPhone V2-source/
+
+      - name: Commit editable Android source to V2 branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add V2-source
+          if git diff --cached --quiet; then
+            echo "Source files are already extracted."
+          else
+            git commit -m "Prepare editable Android source for V2"
+            git push origin HEAD:v2-development
+          fi

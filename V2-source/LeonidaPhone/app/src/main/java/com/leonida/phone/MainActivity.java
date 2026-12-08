@@ -87,12 +87,16 @@ public class MainActivity extends Activity {
     }
 
     private void scheduleBackgroundMessages() {
-        OneTimeWorkRequest firstMessage = new OneTimeWorkRequest.Builder(CharacterMessageWorker.class)
-            .setInitialDelay(4, TimeUnit.MINUTES)
-            .build();
-        WorkManager.getInstance(this).enqueueUniqueWork(
-            "leonida-first-character-message", ExistingWorkPolicy.KEEP, firstMessage
-        );
+        SharedPreferences prefs = getSharedPreferences(CharacterMessageWorker.PREFS, MODE_PRIVATE);
+        if (!prefs.getBoolean("initial_message_scheduled", false)) {
+            OneTimeWorkRequest firstMessage = new OneTimeWorkRequest.Builder(CharacterMessageWorker.class)
+                .setInitialDelay(4, TimeUnit.MINUTES)
+                .build();
+            WorkManager.getInstance(this).enqueueUniqueWork(
+                "leonida-first-character-message", ExistingWorkPolicy.KEEP, firstMessage
+            );
+            prefs.edit().putBoolean("initial_message_scheduled", true).apply();
+        }
         PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
             CharacterMessageWorker.class, 30, TimeUnit.MINUTES
         ).build();

@@ -34,6 +34,7 @@ const incidents=[
 ];
 let running=false,timer=null,audio=null,keyTimer=null,keyProgress=0;
 function beep(f,d,v){if(localStorage.getItem('lp_sounds')==='off')return;try{const C=window.AudioContext||window.webkitAudioContext;if(!audio)audio=new C();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(v||.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+window.playUiSound=function(kind){if(localStorage.getItem('lp_sounds')==='off')return;const patterns={open:[[460,.045],[690,.07]],close:[[690,.045],[420,.08]],select:[[560,.035],[760,.045]],notify:[[740,.08],[920,.12]],error:[[280,.09],[190,.12]],ring:[[520,.18],[660,.18],[780,.24]]};const seq=patterns[kind]||patterns.select;seq.forEach((n,i)=>setTimeout(()=>beep(n[0],n[1],.018),i*85))};
 function voice(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=.85;u.volume=.8;speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('button'))beep(520,.045,.012)},true);
 window.settings=function(){page='Settings';$('#screen').innerHTML=header('Settings','LEONIDA PHONE SYSTEM')+

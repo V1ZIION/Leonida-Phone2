@@ -79,6 +79,37 @@ const previousSendV2=window.sendMessage;
 window.sendMessage=function(){const name=activeChat;previousSendV2();if(!name)return;typingChatV2=name;openChat(name);const online=aiEndpointV2()&&localStorage.getItem('lp_ai_access_v2');if(!online)setTimeout(()=>{if(typingChatV2===name){typingChatV2='';if(page==='chat'&&activeChat===name)openChat(name)}},Math.max(9000,11000+Math.random()*4000))};
 
 
+
+function randomItem(items){return items[Math.floor(Math.random()*items.length)]}
+function addIncomingText(name,message){chats[name]=chats[name]||[];const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});chats[name].push({from:'them',text:message,time});save();if(page==='chat'&&activeChat===name)openChat(name);else toast(name+' sent you a message')}
+window.addIncomingText=addIncomingText;
+function incomingCall(name){if(document.getElementById('incomingCall'))return;const p=people.find(x=>x.name===name),layer=document.createElement('div');layer.className='incoming-call';layer.id='incomingCall';layer.innerHTML='<div class="callbox"><div class="eyebrow">INCOMING CALL · LEONIDA MOBILE</div><div class="callavatar">'+(p?p.tag:'VC')+'</div><h2>'+esc(name)+'</h2><p class="note">Leonida Phone simulated call</p><div class="btnrow" style="justify-content:center;margin-top:22px"><button class="btn secondary" onclick="dismissCallV2(false)">Decline</button><button class="btn" onclick="dismissCallV2(true)">Answer</button></div></div>';document.body.appendChild(layer);if(window.playRingtoneSound)window.playRingtoneSound(localStorage.getItem('lp_ringtone_v2')||'Dreamy')}
+window.incomingCall=incomingCall;
+const characterTexts={
+'Jason Duval':['You around later?','Found something worth checking out.','Vice City is busy tonight.'],
+'Lucia Caminos':['You still coming by?','I just got back. Call me when you can.','This city never slows down.'],
+'Cal Hampton':['You seen the forecast?','Got a weird feeling about tonight.','Send me a pin when you are free.'],
+'Brian Heder':['Need to talk business soon.','The marina is looking good today.'],
+'Boobie Ike':['Got a minute? There might be an opportunity.','Keep your eyes open out there.'],
+'Dre’Quan Priest':['Studio is sounding good tonight.','I have something new for you to hear.'],
+'Real Dimez':['We just posted something. Go check the feed.','Vice City, you already know!'],
+'Raul Bautista':['Stay sharp. Things are moving.','We should catch up soon.'],
+'DWNPLY':['You seen what is happening around town?','I might have something for you.'],
+'Lori':['Hey, just checking in.','Let me know when you are nearby.'],
+'Cesar Navarro':['Family is family. Keep that in mind.','I will see what I can find out.'],
+'Danny':['You around? Need to ask you something.','I will message you later.'],
+'DJ Tipdollaz':['Got a new mix coming.','The set tonight is going to be loud.'],
+'Evelyn':['I have been meaning to call you.','Maybe we can catch up soon.'],
+'Ghost':['Keep your eyes open.','I will be in touch.'],
+'Iris':['Hope everything is going well.','Talk to you soon.'],
+'Kent Paul':['I have a few ideas for the city.','You should come by sometime.'],
+'Petra Navarro':['I will speak to Cesar and get back to you.','Let me know if you need anything.'],
+'Ricky Diaz':['You heard the latest?','I will keep you posted.'],
+'Shanese':['Hey! Hope you are doing alright.','I have news for you soon.']
+};
+function scheduleCharacterActivity(){setTimeout(()=>{const name=randomItem(Object.keys(characterTexts));addIncomingText(name,randomItem(characterTexts[name]));scheduleCharacterActivity()},180000+Math.random()*240000)}
+function scheduleSnapmaticPost(){setTimeout(()=>{const samples=[['Lucia Caminos','@lucia.c','Sun going down over the city. 🌅','🌅'],['Jason Duval','@jduval','Taking the long way home tonight.','🌴'],['Real Dimez','@realdimez','New sounds coming soon. 💎','💎'],['Cal Hampton','@calhampton','Quiet corner of Leonida.','🌊'],['Dre’Quan Priest','@drequan','Late night studio hours. 🎧','🎧'],['Boobie Ike','@boobieike','Business first. Always. 💼','💼'],['Brian Heder','@brianheder','Another day on the water. ⚓','⚓'],['Raul Bautista','@raulb','Keep your circle close.','🕶️'],['DWNPLY','@dwnply','Vice City never sleeps.','🌴'],['DJ Tipdollaz','@djtips','Soundcheck done. Doors soon. 🎚️','🎚️'],['Kent Paul','@kentpaul','A little culture never hurt anybody.','🎭'],['Shanese','@shanese','Beautiful day in Leonida.','☀️']];const p=randomItem(samples);posts.unshift({who:p[0],tag:p[1],text:p[2],likes:Math.floor(Math.random()*500)+20,art:p[3]});posts=posts.slice(0,40);save();if(page==='Snapmatic')snap();scheduleSnapmaticPost()},300000+Math.random()*300000)}
+function scheduleIncomingCall(){setTimeout(()=>{if(page!=='chat'&&page!=='WhatUp'&&page!=='Cop Scanner')incomingCall(randomItem(['Jason Duval','Lucia Caminos','Cal Hampton','Brian Heder','Boobie Ike','Dre’Quan Priest','DWNPLY','Lori','Kent Paul','Cesar Navarro']));scheduleIncomingCall()},600000+Math.random()*480000)}
 /* Persistent in-app unread counters for character messages */
 let unreadMessagesV2=JSON.parse(localStorage.getItem('lp_unread_v2')||'{}');
 function unreadTotalV2(){return Object.values(unreadMessagesV2).reduce((a,b)=>a+(Number(b)||0),0)}
@@ -108,5 +139,6 @@ window.replyCallV2=function(choice){if(choice===2){endCallV2();return}const name
 window.endCallV2=function(){const layer=document.getElementById('incomingCall');if(layer)layer.remove();if('speechSynthesis'in window)speechSynthesis.cancel();activeCallNameV2='';toast('Call ended')};
 function pollNativeMessagesV2(){try{if(!window.LeonidaNative)return;const raw=window.LeonidaNative.takePendingMessages();const incoming=JSON.parse(raw||'[]');incoming.forEach(x=>{if(x&&x.name&&x.type==='call')incomingCall(x.name);else if(x&&x.name&&x.text)addIncomingText(x.name,x.text)})}catch(e){}}
 if(window.LeonidaNative){setTimeout(pollNativeMessagesV2,1200);setInterval(pollNativeMessagesV2,20000)}
+scheduleCharacterActivity();scheduleSnapmaticPost();scheduleIncomingCall();
 window.renderHome();
 })();

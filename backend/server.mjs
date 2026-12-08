@@ -105,7 +105,7 @@ async function handleCharacterRequest(req, res, mode) {
   }
 }
 
-app.get("/health/auth", authorize, (req, res) => {
+app.get("/health/auth", rateLimit, authorize, (req, res) => {
   res.json({ ok: true, aiConfigured: Boolean(client), model });
 });
 

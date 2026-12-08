@@ -74,9 +74,35 @@ default:{bg:'linear-gradient(155deg,#222b3b,#121722)',mine:'#a9d7ce',ink:'#17232
 };
 let typingChatV2='';
 const originalOpenChatV2=window.openChat;
-window.openChat=function(name){activeChat=name;page='chat';unreadMessagesV2[name]=0;saveUnreadV2();const p=people.find(x=>x.name===name)||people[0],msgs=chats[name]||[],theme=chatThemesV2[name]||chatThemesV2.default;$('#screen').innerHTML=header(name,'WHATUP · LOCAL CHAT SIMULATION')+'<div class="chat-top-v2">'+avatarV2(p,39)+'<div><strong>'+esc(name)+'</strong><small>available · local device chat</small></div><span style="margin-left:auto;color:#7ed7bd;font-size:10px">●</span></div><div id="messages" style="background:'+theme.bg+';padding:12px;border-radius:15px;min-height:220px">'+msgs.map(m=>'<div class="chatbubble '+(m.from==='me'?'me':'')+'"'+(m.from==='me'?' style="background:'+theme.mine+';color:'+theme.ink+';"':'')+'>'+esc(m.text)+'</div><div class="chatmeta" style="text-align:'+(m.from==='me'?'right':'left')+'">'+(m.from==='me'?'You · '+esc(m.time)+' · Read':esc(name)+' · '+esc(m.time))+'</div>').join('')+(typingChatV2===name?'<div class="typing-v2"><i></i><i></i><i></i></div><div class="chatmeta">'+esc(name)+' is typing…</div>':'')+'</div><div class="composer"><input id="msgInput" placeholder="Message '+esc(name)+'…" onkeydown="if(event.key===\'Enter\')sendMessage()"><button class="btn" onclick="sendMessage()">Send</button></div>';$('#screen').scrollTop=$('#screen').scrollHeight};
+window.openChat=function(name){activeChat=name;page='chat';unreadMessagesV2[name]=0;saveUnreadV2();const p=people.find(x=>x.name===name)||people[0],msgs=chats[name]||[],theme=chatThemesV2[name]||chatThemesV2.default;$('#screen').innerHTML=header(name,aiEndpointV2()&&localStorage.getItem('lp_ai_access_v2')?'WHATUP · ONLINE CHARACTER AI':'WHATUP · LOCAL CHARACTER CHAT')+'<div class="chat-top-v2">'+avatarV2(p,39)+'<div><strong>'+esc(name)+'</strong><small>available · local device chat</small></div><span style="margin-left:auto;color:#7ed7bd;font-size:10px">●</span></div><div id="messages" style="background:'+theme.bg+';padding:12px;border-radius:15px;min-height:220px">'+msgs.map(m=>'<div class="chatbubble '+(m.from==='me'?'me':'')+'"'+(m.from==='me'?' style="background:'+theme.mine+';color:'+theme.ink+';"':'')+'>'+esc(m.text)+'</div><div class="chatmeta" style="text-align:'+(m.from==='me'?'right':'left')+'">'+(m.from==='me'?'You · '+esc(m.time)+' · Read':esc(name)+' · '+esc(m.time))+'</div>').join('')+(typingChatV2===name?'<div class="typing-v2"><i></i><i></i><i></i></div><div class="chatmeta">'+esc(name)+' is typing…</div>':'')+'</div><div class="composer"><input id="msgInput" placeholder="Message '+esc(name)+'…" onkeydown="if(event.key===\'Enter\')sendMessage()"><button class="btn" onclick="sendMessage()">Send</button></div>';$('#screen').scrollTop=$('#screen').scrollHeight};
 const previousSendV2=window.sendMessage;
-window.sendMessage=function(){const name=activeChat;previousSendV2();if(!name)return;typingChatV2=name;openChat(name);const online=aiEndpointV2()&&localStorage.getItem('lp_ai_access_v2');if(!online)setTimeout(()=>{if(typingChatV2===name){typingChatV2='';if(page==='chat'&&activeChat===name)openChat(name)}},Math.max(9000,11000+Math.random()*4000))};
+const pendingAiChatsV2=new Set();
+window.sendMessage=async function(){
+ const input=$('#msgInput'),message=input?input.value.trim():'',name=activeChat;
+ if(!name||!message)return;
+ if(pendingAiChatsV2.has(name))return toast('Wait for the reply first');
+ previousSendV2();
+ typingChatV2=name;
+ openChat(name);
+ const endpoint=aiEndpointV2(),code=localStorage.getItem('lp_ai_access_v2')||'';
+ const fallback=()=>{const replies=characterTexts[name]||['I will get back to you soon.'];addIncomingText(name,randomItem(replies))};
+ if(!endpoint||!code){setTimeout(()=>{typingChatV2='';fallback()},1400+Math.random()*900);return}
+ pendingAiChatsV2.add(name);
+ try{
+  const key='lp_ai_conv_v2_'+name,conversationId=localStorage.getItem(key)||null;
+  const response=await fetch(endpoint+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','x-leonida-access-code':code},body:JSON.stringify({character:name,message,conversationId})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'AI request failed');
+  if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Empty AI reply');
+  if(data.conversationId)localStorage.setItem(key,data.conversationId);
+  typingChatV2='';
+  addIncomingText(name,data.reply.trim());
+ }catch(error){
+  typingChatV2='';
+  toast('AI unavailable · local reply used');
+  fallback();
+ }finally{pendingAiChatsV2.delete(name)}
+};
 
 
 

@@ -51,7 +51,8 @@ public class CharacterMessageWorker extends Worker {
         Random random = new Random();
         int person = random.nextInt(NAMES.length);
         String name = NAMES[person];
-        String message = MESSAGES[person][random.nextInt(MESSAGES[person].length)];
+        boolean isCall = random.nextInt(5) == 0;
+        String message = isCall ? "Tap to answer your incoming call." : MESSAGES[person][random.nextInt(MESSAGES[person].length)];
         long now = System.currentTimeMillis();
 
         try {
@@ -59,11 +60,15 @@ public class CharacterMessageWorker extends Worker {
             JSONObject item = new JSONObject();
             item.put("name", name);
             item.put("text", message);
+            item.put("type", isCall ? "call" : "message");
             item.put("time", now);
             pending.put(item);
             while (pending.length() > 20) pending.remove(0);
             prefs.edit().putString("pending_messages", pending.toString()).apply();
         } catch (JSONException ignored) { }
+
+        long lastActive = prefs.getLong("last_active_ms", 0L);
+        if (now - lastActive < 120000L) return Result.success();
 
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (manager == null) return Result.success();
@@ -93,12 +98,12 @@ public class CharacterMessageWorker extends Worker {
             : new Notification.Builder(context);
         Notification notification = builder
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(name + " · WhatUp")
-            .setContentText(message)
-            .setStyle(new Notification.BigTextStyle().bigText(message))
+            .setContentTitle(isCall ? name + " is calling" : name + " · WhatUp")
+            .setContentText(isCall ? "Incoming call · Tap to answer" : message)
+            .setStyle(new Notification.BigTextStyle().bigText(isCall ? "Incoming call · Tap to answer" : message))
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
-            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setCategory(isCall ? Notification.CATEGORY_CALL : Notification.CATEGORY_MESSAGE)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .build();
 

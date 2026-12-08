@@ -9,7 +9,7 @@ This service powers online character conversations and AI-assisted phone calls. 
 3. In the Render service environment settings, add:
    - `OPENAI_API_KEY`: your private API key (keep it secret).
    - `APP_ACCESS_CODE`: a new long random code that you can share with friends who use the app.
-   - `OPENAI_MODEL`: optional; defaults to `gpt-6-luna`.
+   - `OPENAI_MODEL`: optional; defaults to `gpt-4.1-mini`.
 4. Deploy the service and copy its HTTPS address, for example `https://your-service.onrender.com`.
 5. Open Leonida Phone → Settings → Online Character AI. Enter the HTTPS address and the app access code, save, then test the connection.
 

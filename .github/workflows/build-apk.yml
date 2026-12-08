@@ -27,6 +27,7 @@ jobs:
         run: |
           node --check V2-source/LeonidaPhone/app/src/main/assets/v2-ui.js
           node --check V2-source/LeonidaPhone/app/src/main/assets/v2-features.js
+          node --check backend/server.mjs
 
       - name: Set up Java 17
         uses: actions/setup-java@v4

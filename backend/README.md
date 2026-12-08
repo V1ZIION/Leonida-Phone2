@@ -18,7 +18,7 @@ This service powers online character conversations and AI-assisted phone calls. 
 - Never put the OpenAI API key in the APK, GitHub source, or the phone's AI settings.
 - Only the server receives the API key. The app receives a separate access code.
 - Anyone with the service URL and access code can use the AI service, and their usage is charged to the OpenAI account configured on the server. Share the access code only with people you trust.
-- The service limits request volume and message length. Render's free service may sleep when idle, so the first request after a quiet period can take longer.
+- The service limits request volume and message length. WAiNK vehicle recognition uses the same private server and OpenAI API key; it sends one compressed camera image to `/api/vehicle-identify` and returns an estimated make/model. Recognition can be uncertain, and the security profile shown in the app is fictional. Render's free service may sleep when idle, so the first request after a quiet period can take longer.
 - Character conversations use OpenAI Conversations for continuity. If a user clears app data, that device's saved conversation IDs are lost.
 
 ## Local run

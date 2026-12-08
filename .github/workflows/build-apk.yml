@@ -9,6 +9,10 @@ on:
       - "V2-source/LeonidaPhone/**"
       - ".github/workflows/build-apk.yml"
 
+concurrency:
+  group: leonida-phone-v2-apk
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

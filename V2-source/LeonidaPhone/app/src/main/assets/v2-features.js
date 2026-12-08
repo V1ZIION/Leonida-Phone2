@@ -19,7 +19,7 @@ const incidents=[
 ['Reckless driver','Multiple calls about a reckless driver along the coastal highway.']
 ];
 let running=false,timer=null,audio=null,keyTimer=null,keyProgress=0;
-function beep(f,d,v){try{const C=window.AudioContext||window.webkitAudioContext;if(!audio)audio=new C();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(v||.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+function beep(f,d,v){if(localStorage.getItem('lp_sounds')==='off')return;try{const C=window.AudioContext||window.webkitAudioContext;if(!audio)audio=new C();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(v||.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
 function voice(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.rate=1;u.pitch=.85;u.volume=.8;speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener('click',e=>{if(e.target.closest('button'))beep(520,.045,.012)},true);
 window.settings=function(){page='Settings';$('#screen').innerHTML=header('Settings','LEONIDA PHONE SYSTEM')+

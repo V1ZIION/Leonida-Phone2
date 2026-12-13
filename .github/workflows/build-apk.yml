@@ -7,6 +7,8 @@ on:
       - v2-development
     paths:
       - "V2-source/LeonidaPhone/**"
+      - "backend/**"
+      - "render.yaml"
       - ".github/workflows/build-apk.yml"
 
 concurrency:
